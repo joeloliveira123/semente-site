@@ -162,12 +162,30 @@ if (header) window.addEventListener('scroll', () => header.classList.toggle('scr
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.main-nav');
 if (menuButton && nav) {
-  menuButton.addEventListener('click', () => { const open = nav.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(open)); });
-  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { nav.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false'); }));
+  let backdrop = document.querySelector('.nav-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'nav-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(backdrop);
+  }
+  const closeNav = () => {
+    nav.classList.remove('open');
+    backdrop.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('nav-open');
+  };
+  menuButton.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    backdrop.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+  });
+  backdrop.addEventListener('click', closeNav);
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && nav.classList.contains('open')) {
-      nav.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
+      closeNav();
       menuButton.focus();
     }
   });
@@ -251,21 +269,6 @@ function eventImageUrl(imagePath) {
 
 const localEvents = [
   {
-    id: 'culto-de-missoes-2026',
-    title: 'Culto de Missões',
-    congregation: 'Vila Antonieta',
-    date_day: 'Domingo, 29 de novembro',
-    date_time: '18h30',
-    date: 'Domingo, 29 de novembro · 18h30',
-    description: 'Brasil e Angola unidos pelo Evangelho. Duas nações, uma só família. «Ide, portanto, e fazei discípulos de todas as nações.» Venha semear conosco!',
-    starts_at: '2026-11-29T18:30:00-03:00',
-    location: 'Rua Júlio Parigot, 228 — Vila Antonieta',
-    animation: 'culto-missoes',
-    link_url: 'https://www.google.com/maps/search/?api=1&query=Rua+J%C3%BAlio+Parigot%2C+228%2C+Vila+Antonieta%2C+S%C3%A3o+Paulo+-+SP',
-    published: true,
-    is_published: true
-  },
-  {
     id: 'cantata-de-natal-2026',
     title: 'Cantata de Natal',
     congregation: 'Vila Antonieta',
@@ -286,9 +289,7 @@ function normalizeSiteEvent(evt) {
   const base = localEvents.find(item => item.id === evt.id || (evt.title && item.title.toLowerCase() === evt.title.toLowerCase()));
   const merged = base ? { ...base, ...evt } : { ...evt };
   if (!merged.animation) {
-    if (merged.id === 'culto-de-missoes-2026' || /miss[oõ]es/i.test(merged.title || '')) {
-      merged.animation = 'culto-missoes';
-    } else if (merged.id === 'cantata-de-natal-2026' || /cantata/i.test(merged.title || '')) {
+    if (merged.id === 'cantata-de-natal-2026' || /cantata/i.test(merged.title || '')) {
       merged.animation = 'cantata-natal';
     }
   }
@@ -330,47 +331,11 @@ function renderEvents(events) {
 
     let media;
     let telaoAction = '';
-    if (event.animation === 'culto-missoes' || event.id === 'culto-de-missoes-2026') {
-      const missoesFooter = `${dateStr || 'Domingo, 29 de novembro · 18h30'} · Igreja ${cong}`;
-      telaoAction = `<a class="event-action-link" style="margin-left: 18px;" href="/missoes" target="_blank" rel="noreferrer">Abrir modo telão ⛶</a>`;
-      media = `
-        <div class="event-media event-media-missoes" aria-label="Animação visual do ${escapeHtml(event.title)}">
-          <div class="missoes-anim-stage" data-missoes-stage title="Clique para tela cheia">
-            <div class="missoes-blob missoes-b1" aria-hidden="true"></div>
-            <div class="missoes-blob missoes-b2" aria-hidden="true"></div>
-            <div class="missoes-blob missoes-b3" aria-hidden="true"></div>
-            <div class="missoes-veil" aria-hidden="true"></div>
-            <div class="missoes-scene on">
-              <img class="missoes-logo" alt="Missão Semente" src="assets/logo-missao-semente.png">
-              <div class="missoes-big">${escapeHtml(event.title || 'Culto de Missões')}</div>
-            </div>
-            <div class="missoes-scene">
-              <div class="missoes-mid">Brasil <em>+</em> Angola</div>
-              <div class="missoes-line" aria-hidden="true"></div>
-              <div class="missoes-small">Unidos pelo Evangelho</div>
-            </div>
-            <div class="missoes-scene">
-              <div class="missoes-small">Mateus 28:19</div>
-              <div class="missoes-line" aria-hidden="true"></div>
-              <div class="missoes-mid">«Ide, portanto, e fazei discípulos de <em>todas as nações</em>.»</div>
-            </div>
-            <div class="missoes-scene">
-              <div class="missoes-small">Missionários de Angola</div>
-              <div class="missoes-mid">Duas nações,<br><em>uma só família</em></div>
-              <div class="missoes-hello" aria-hidden="true"><span>Bem-vindos</span><span>Karibu</span><span>Bienvenue</span><span>Welcome</span></div>
-            </div>
-            <div class="missoes-scene">
-              <img class="missoes-logo missoes-logo-sm" alt="Missão Semente" src="assets/logo-missao-semente.png">
-              <div class="missoes-mid">Venha <em>semear</em> conosco!</div>
-              <div class="missoes-txt">${escapeHtml(missoesFooter)}</div>
-            </div>
-          </div>
-        </div>`;
-    } else if (event.animation === 'cantata-natal' || event.id === 'cantata-de-natal-2026') {
+    if (event.animation === 'cantata-natal' || event.id === 'cantata-de-natal-2026') {
       const cantataHeading = (event.title || '').toLowerCase() === 'cantata de natal'
         ? 'Cantata<br>de Natal'
         : escapeHtml(event.title || 'Cantata de Natal');
-      telaoAction = `<a class="event-action-link" style="margin-left: 18px;" href="/cantata" target="_blank" rel="noreferrer">Abrir modo telão ⛶</a>`;
+      telaoAction = `<a class="event-action-link" href="/cantata" target="_blank" rel="noreferrer">Abrir modo telão ⛶</a>`;
       media = `
         <div class="event-media event-media-anim" aria-label="Animação visual da ${escapeHtml(event.title)}">
           <div class="cantata-anim-stage" data-cantata-stage title="Clique para tela cheia" style="cursor:pointer;">
@@ -419,50 +384,8 @@ function renderEvents(events) {
   }).join('');
   section.hidden = false;
   section.querySelectorAll('.reveal').forEach(element => observer?.observe(element));
-  section.querySelectorAll('[data-missoes-stage]').forEach(stage => {
-    initMissoesAnimation(stage);
-  });
   section.querySelectorAll('[data-cantata-stage]').forEach(stage => {
     initCantataAnimation(stage);
-  });
-}
-
-function initMissoesAnimation(stage) {
-  if (!stage || stage.dataset.animInitialized) return;
-  stage.dataset.animInitialized = 'true';
-  const sc = [].slice.call(stage.querySelectorAll('.missoes-scene'));
-  if (!sc.length) return;
-  const SECONDS = 6;
-  let i = 0;
-  let tm;
-  function go(n) {
-    clearTimeout(tm);
-    const p = i;
-    if (p >= 0 && sc[p] && p !== n % sc.length) {
-      sc[p].classList.add('out');
-      sc[p].classList.remove('on');
-      setTimeout(() => {
-        if (sc[p]) sc[p].classList.remove('out');
-      }, 850);
-    }
-    i = n % sc.length;
-    if (sc[i]) sc[i].classList.add('on');
-    tm = setTimeout(() => {
-      go(i + 1);
-    }, SECONDS * 1000);
-  }
-  tm = setTimeout(() => {
-    go(1);
-  }, SECONDS * 1000);
-
-  stage.addEventListener('click', () => {
-    try {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        stage.requestFullscreen();
-      }
-    } catch (e) {}
   });
 }
 
@@ -519,14 +442,15 @@ function initCantataAnimation(stage) {
 }
 
 function mergeEventsList(baseList, overrideList) {
+  const isRemoved = item => !item || !item.id || item.id === 'santa-ceia-mensal' || item.id === 'culto-de-missoes-2026' || item.animation === 'culto-missoes';
   const byId = new Map();
   for (const item of baseList) {
-    if (item && item.id && item.id !== 'santa-ceia-mensal') {
+    if (!isRemoved(item)) {
       byId.set(item.id, normalizeSiteEvent(item));
     }
   }
   for (const item of overrideList) {
-    if (item && item.id && item.id !== 'santa-ceia-mensal') {
+    if (!isRemoved(item)) {
       const prev = byId.get(item.id) || {};
       byId.set(item.id, normalizeSiteEvent({ ...prev, ...item }));
     }

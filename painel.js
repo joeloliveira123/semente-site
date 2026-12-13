@@ -1,6 +1,6 @@
 // ==========================================================================
 // PAINEL DE GESTÃO PASTORAL · IGREJA EVANGÉLICA SEMENTE DA MULTIPLICAÇÃO
-// Integração Real com Firebase Firestore & Gestão Completa (Missões & Cantata)
+// Integração Real com Firebase Firestore & Gestão Completa (Cantata & Eventos)
 // ==========================================================================
 
 (function initPainel() {
@@ -67,7 +67,7 @@
   const btnSavePlaylists = document.getElementById('btn-save-playlists');
   const playlistSaveStatus = document.getElementById('playlist-save-status');
 
-  // Aba: Eventos (Cantata de Natal, Culto de Missões e novos eventos)
+  // Aba: Eventos (Cantata de Natal e novos eventos)
   const btnOpenEventForm = document.getElementById('btn-open-event-form');
   const btnRestoreDefaultEvents = document.getElementById('btn-restore-default-events');
   const eventFormCard = document.getElementById('event-form-card');
@@ -82,21 +82,6 @@
 
   // Eventos oficiais completos com animações vinculadas
   const REAL_INITIAL_EVENTS = [
-    {
-      id: 'culto-de-missoes-2026',
-      title: 'Culto de Missões',
-      congregation: 'Vila Antonieta',
-      date_day: 'Domingo, 29 de novembro',
-      date_time: '18h30',
-      date: 'Domingo, 29 de novembro · 18h30',
-      starts_at: '2026-11-29T18:30:00-03:00',
-      location: 'Rua Júlio Parigot, 228 — Vila Antonieta',
-      description: 'Brasil e Angola unidos pelo Evangelho. Duas nações, uma só família. «Ide, portanto, e fazei discípulos de todas as nações.» Venha semear conosco!',
-      animation: 'culto-missoes',
-      link_url: 'https://www.google.com/maps/search/?api=1&query=Rua+J%C3%BAlio+Parigot%2C+228%2C+Vila+Antonieta%2C+S%C3%A3o+Paulo+-+SP',
-      published: true,
-      is_published: true
-    },
     {
       id: 'cantata-de-natal-2026',
       title: 'Cantata de Natal',
@@ -119,9 +104,7 @@
     const merged = base ? { ...base, ...evt } : { ...evt };
 
     if (!merged.animation) {
-      if (merged.id === 'culto-de-missoes-2026' || /miss[oõ]es/i.test(merged.title || '')) {
-        merged.animation = 'culto-missoes';
-      } else if (merged.id === 'cantata-de-natal-2026' || /cantata/i.test(merged.title || '')) {
+      if (merged.id === 'cantata-de-natal-2026' || /cantata/i.test(merged.title || '')) {
         merged.animation = 'cantata-natal';
       } else {
         merged.animation = 'none';
@@ -290,7 +273,7 @@
   });
 
   // ========================================================================
-  // 4. ABA: EVENTOS ESPECIAIS (CULTO DE MISSÕES & CANTATA DE NATAL)
+  // 4. ABA: EVENTOS ESPECIAIS (CANTATA DE NATAL)
   // ========================================================================
   function loadLocalEventsCache() {
     try {
@@ -298,12 +281,12 @@
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Remove mocks antigos ou o item "santa-ceia-mensal" que já está na agenda semanal fixa
+          // Remove mocks antigos, santa-ceia-mensal e o motion removido do Culto de Missões
           const cleaned = parsed
-            .filter(e => !String(e.id).startsWith('mock-') && e.id !== 'santa-ceia-mensal')
+            .filter(e => !String(e.id).startsWith('mock-') && e.id !== 'santa-ceia-mensal' && e.id !== 'culto-de-missoes-2026' && e.animation !== 'culto-missoes')
             .map(normalizeEvent);
 
-          // Garante que Culto de Missões e Cantata de Natal estejam sempre presentes
+          // Garante que a Cantata de Natal esteja sempre presente
           for (const official of REAL_INITIAL_EVENTS) {
             if (!cleaned.some(e => e.id === official.id)) {
               cleaned.push({ ...official });
@@ -343,7 +326,7 @@
 
   function loadEvents() {
     if (!eventsList) return;
-    eventsList.innerHTML = '<p class="loading-state">Carregando Culto de Missões, Cantata de Natal e demais eventos...</p>';
+    eventsList.innerHTML = '<p class="loading-state">Carregando Cantata de Natal e demais eventos...</p>';
 
     const localList = loadLocalEventsCache();
     eventsData = localList;
@@ -355,7 +338,9 @@
       window.db.collection('events').where('is_published', '==', true).get()
         .then(async snapshot => {
           if (!snapshot.empty) {
-            const remoteDocs = snapshot.docs.map(doc => normalizeEvent({ id: doc.id, ...doc.data() }));
+            const remoteDocs = snapshot.docs
+              .map(doc => normalizeEvent({ id: doc.id, ...doc.data() }))
+              .filter(e => e.id !== 'culto-de-missoes-2026' && e.animation !== 'culto-missoes');
             const byId = new Map(eventsData.map(e => [e.id, e]));
             for (const r of remoteDocs) {
               byId.set(r.id, r);
@@ -364,7 +349,7 @@
             saveLocalEventsCache(eventsData);
             renderEvents();
           } else {
-            // Se o banco está vazio, tenta semear automaticamente o Culto de Missões e a Cantata de Natal
+            // Se o banco está vazio, tenta semear automaticamente a Cantata de Natal
             await syncEventsToFirestore(eventsData);
           }
         })
@@ -394,10 +379,7 @@
 
       let animBadge = '<span class="event-anim-pill">🕊️ Card Padrão</span>';
       let telaoLink = '';
-      if (evt.animation === 'culto-missoes' || evt.id === 'culto-de-missoes-2026') {
-        animBadge = '<span class="event-anim-pill">🌍 Animação Ativa: Culto de Missões (Brasil + Angola)</span>';
-        telaoLink = `<a class="btn-small btn-whatsapp" style="background:#0b8a3e;" href="/missoes" target="_blank" rel="noreferrer">🖥️ Telão Missões 16:9 ↗</a> <a class="btn-small btn-whatsapp" style="background:#d4af37; color:#120e06; font-weight:700;" href="/convite" target="_blank" rel="noreferrer">✨ Ver Convite ↗</a>`;
-      } else if (evt.animation === 'cantata-natal' || evt.id === 'cantata-de-natal-2026') {
+      if (evt.animation === 'cantata-natal' || evt.id === 'cantata-de-natal-2026') {
         animBadge = '<span class="event-anim-pill">🎄 Animação Ativa: Cantata de Natal</span>';
         telaoLink = `<a class="btn-small btn-whatsapp" style="background:#a30f26;" href="/cantata" target="_blank" rel="noreferrer">🖥️ Telão Cantata 16:9 ↗</a>`;
       } else if (evt.image_path) {
@@ -481,7 +463,7 @@
     if (titleField) setTimeout(() => titleField.focus(), 150);
   }
 
-  // Botões de Atalho Rápido (Culto de Missões e Cantata de Natal)
+  // Botões de Atalho Rápido (Cantata de Natal)
   document.querySelectorAll('[data-quick-edit]').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-quick-edit');
@@ -504,8 +486,8 @@
 
   if (btnRestoreDefaultEvents) {
     btnRestoreDefaultEvents.addEventListener('click', async () => {
-      if (!confirm('Deseja restaurar o Culto de Missões (29/11 às 18h30) e a Cantata de Natal (20/12 às 18h30) para os dados e animações oficiais?')) return;
-      const customEvents = eventsData.filter(e => e.id !== 'culto-de-missoes-2026' && e.id !== 'cantata-de-natal-2026');
+      if (!confirm('Deseja restaurar a Cantata de Natal (20/12 às 18h30) para os dados e animação oficiais?')) return;
+      const customEvents = eventsData.filter(e => e.id !== 'cantata-de-natal-2026');
       eventsData = [...REAL_INITIAL_EVENTS.map(e => ({ ...e })), ...customEvents];
       saveLocalEventsCache(eventsData);
       renderEvents();
