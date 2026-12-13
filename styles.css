@@ -93,17 +93,31 @@
 .events-empty{font-size:15px;color:var(--muted);background:var(--white);border:1px dashed var(--line);border-radius:var(--radius);padding:28px 24px;max-width:650px;line-height:1.6;margin:0}
 :focus-visible{outline:2px solid var(--petrol)!important;outline-offset:3px!important}
 
-/* ===== Banner de Destaque da Home (Live de Oração das 6h30) ===== */
-.home-banner-section[hidden]{display:none!important}
-.home-banner-section{max-width:var(--max);margin:20px auto 0;padding:0 clamp(22px,6vw,100px);animation:riseIn .6s ease both}
-.home-banner-container{width:100%}
-.banner-card-link{position:relative;display:block;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 12px 36px rgba(15,61,74,.12);border:1px solid var(--line);transition:transform .28s ease,box-shadow .28s ease;background:var(--paper)}
-.banner-card-link:hover{transform:translateY(-4px);box-shadow:0 20px 48px rgba(15,61,74,.18);border-color:var(--petrol)}
-.banner-img{width:100%;height:auto;aspect-ratio:16/9;display:block;object-fit:cover}
-.banner-floating-pill{position:absolute;right:22px;bottom:22px;background:rgba(7,87,109,.94);color:#ffffff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 18px;border-radius:var(--pill);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:background .2s ease,transform .2s ease}
-.banner-card-link:hover .banner-floating-pill{background:#054455;transform:scale(1.03)}
-.pill-dot{width:8px;height:8px;border-radius:50%;background:#e53935;box-shadow:0 0 8px rgba(229,57,53,.7);display:inline-block}
-@media (max-width:760px){.home-banner-section{margin-top:14px;padding:0 18px}.banner-card-link{border-radius:16px}.banner-floating-pill{right:12px;bottom:12px;padding:7px 12px;font-size:9px}}
+/* ===== Faixa/Cardzinho de Topo (Sempre visível, oculta quando menu mobile está aberto) ===== */
+.top-live-strip{width:100%;background:var(--ink);color:var(--white);padding:8px clamp(14px,5vw,70px);position:relative;z-index:11;border-bottom:1px solid rgba(255,255,255,.1)}
+body.nav-open .top-live-strip{display:none!important}
+.top-live-card{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--white);font-size:12px;line-height:1.35;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.top-live-card:hover{background:rgba(255,255,255,.14);border-color:rgba(216,242,107,.55)}
+.top-live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:var(--lime);padding:3px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.top-live-strip[data-is-live="true"] .top-live-badge{background:#d93025;color:#ffffff}
+.top-live-strip[data-is-live="true"] .pill-dot{background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.9);animation:livePulse 1.5s ease-in-out infinite}
+.top-live-text{font-weight:700;color:rgba(255,255,255,.94)}
+.top-live-cta{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@media (max-width:760px){
+  .top-live-strip{padding:8px 14px}
+  .top-live-card{border-radius:14px;padding:8px 12px;gap:6px 10px;font-size:11px}
+  .top-live-cta{font-size:10px}
+}
+
+/* ===== Enquadramento Rigoroso e Contenção de Overflow ===== */
+html,body,#site-shell{overflow-x:hidden;overflow-x:clip;width:100%;max-width:100%}
+main,.site-header,.site-footer,section{max-width:100%}
+.hero-copy,.hero-symbol,.location-card,.expect-card,.goal-card,.project-card,.agenda-item,.event-card,.event-card-body,.story-long,.story-timeline,.content-intro,.content-links,.donation-copy,.pix-card,.contact-copy,.contact-actions,.prayer-copy,.form-card,.playlist-card,.home-worship-copy,.home-worship-contacts{min-width:0;max-width:100%}
+.content-section{max-width:var(--max);margin-left:auto;margin-right:auto}
+.dove-sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:9998}
+.dove-entity{position:fixed;top:0;left:0;pointer-events:none;opacity:0}
 
 /* ===== Animações dos Eventos Especiais (Cantata de Natal) ===== */
 .event-media-anim {

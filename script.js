@@ -272,11 +272,11 @@ const localEvents = [
     id: 'cantata-de-natal-2026',
     title: 'Cantata de Natal',
     congregation: 'Vila Antonieta',
-    date_day: '20 de Dezembro',
+    date_day: '19 de Dezembro',
     date_time: '18h30',
-    date: '20 de Dezembro · 18h30',
+    date: '19 de Dezembro · 18h30',
     description: 'Uma noite de louvor, música e esperança. Venha celebrar o Natal conosco! Traga sua família e amigos!',
-    starts_at: '2026-12-20T18:30:00-03:00',
+    starts_at: '2026-12-19T18:30:00-03:00',
     location: 'Rua Júlio Parigot, 228 — Vila Antonieta',
     animation: 'cantata-natal',
     link_url: 'https://www.google.com/maps/search/?api=1&query=Rua+J%C3%BAlio+Parigot%2C+228%2C+Vila+Antonieta%2C+S%C3%A3o+Paulo+-+SP',
@@ -288,6 +288,11 @@ const localEvents = [
 function normalizeSiteEvent(evt) {
   const base = localEvents.find(item => item.id === evt.id || (evt.title && item.title.toLowerCase() === evt.title.toLowerCase()));
   const merged = base ? { ...base, ...evt } : { ...evt };
+  if (merged.id === 'cantata-de-natal-2026') {
+    if (/^20\s+de\s+dezembro$/i.test(merged.date_day || '')) merged.date_day = '19 de Dezembro';
+    if (/20\s+de\s+dezembro/i.test(merged.date || '')) merged.date = merged.date.replace(/20\s+de\s+dezembro/i, '19 de Dezembro');
+    if (String(merged.starts_at || '').startsWith('2026-12-20')) merged.starts_at = merged.starts_at.replace('2026-12-20', '2026-12-19');
+  }
   if (!merged.animation) {
     if (merged.id === 'cantata-de-natal-2026' || /cantata/i.test(merged.title || '')) {
       merged.animation = 'cantata-natal';
@@ -325,7 +330,7 @@ function renderEvents(events) {
     const mapsLink = event.link_url || (loc.includes('Henrique') ? (window.maps?.sapopemba || '#') : (window.maps?.antonieta || '#'));
 
     const dateParts = String(dateStr || '').split('·').map(s => s.trim());
-    const dayLabel = event.date_day || dateParts[0] || '20 de Dezembro';
+    const dayLabel = event.date_day || dateParts[0] || '19 de Dezembro';
     const timeLabel = event.date_time || dateParts[1] || '18h30';
     const shortAddress = loc.split('—')[0].trim() || 'Rua Júlio Parigot, 228';
 
@@ -770,20 +775,23 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
   window.launchDoveMotion = launchFlock;
 })();
 
-/* ===== Automação Inteligente de Banners de Transmissão (Sobe o banner no momento certo da live) ===== */
+/* ===== Faixa de Topo Inteligente (Sempre visível, atualiza automaticamente quando há Live) ===== */
 (function initLiveBannerAutomation() {
   const banner = document.querySelector('[data-live-banner]');
   if (!banner) return;
-  const bannerImg = banner.querySelector('img');
   const bannerLink = banner.querySelector('a');
+  const badgeText = banner.querySelector('[data-live-badge-text]');
+  const liveText = banner.querySelector('[data-live-text]');
 
-  const BANNER_MAP = {
-    oracao: 'assets/banner-live-oracao.jpg',
-    familiaSapopemba: 'assets/banner-culto-familia-sapopemba.jpg',
-    familiaAntonieta: 'assets/banner-culto-familia-antonieta.jpg',
-    ceiaSapopemba: 'assets/banner-santa-ceia-sapopemba.jpg',
-    ceiaAntonieta: 'assets/banner-santa-ceia-antonieta.jpg'
+  const LABEL_MAP = {
+    oracao: 'Live de Oração da Manhã · Entre e ore conosco agora',
+    familiaSapopemba: 'Culto da Família · Jardim Sapopemba ao vivo no YouTube',
+    familiaAntonieta: 'Culto da Família · Vila Antonieta ao vivo no YouTube',
+    ceiaSapopemba: 'Culto de Santa Ceia · Jardim Sapopemba ao vivo no YouTube',
+    ceiaAntonieta: 'Culto de Santa Ceia · Vila Antonieta ao vivo no YouTube'
   };
+
+  const DEFAULT_TEXT = 'Live de Oração · Seg a Sex, 6h30 · Cultos aos Domingos';
 
   let firestoreLiveConfig = null;
   if (window.db) {
@@ -797,20 +805,25 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
     } catch (e) {}
   }
 
+  function applyBannerState(isLive, text, url) {
+    banner.dataset.isLive = isLive ? 'true' : 'false';
+    if (badgeText) badgeText.textContent = isLive ? 'Ao Vivo' : 'YouTube';
+    if (liveText) liveText.textContent = text || DEFAULT_TEXT;
+    if (bannerLink) bannerLink.href = url || 'https://www.youtube.com/@missaosemente2012/live';
+    banner.removeAttribute('hidden');
+  }
+
   function updateLiveBanner() {
-    // 1. Modos de Teste / Pré-visualização via URL (ex: ?live=ceia-sapopemba ou ?live=1)
+    // 1. Modos de Teste / Pré-visualização via URL
     const urlParams = new URLSearchParams(window.location.search);
     const testLive = urlParams.get('live') || urlParams.get('preview') || urlParams.get('test_live');
     if (testLive) {
-      let testSrc = BANNER_MAP.oracao;
-      if (testLive === 'familia-sapopemba') testSrc = BANNER_MAP.familiaSapopemba;
-      else if (testLive === 'familia-antonieta') testSrc = BANNER_MAP.familiaAntonieta;
-      else if (testLive === 'ceia-sapopemba') testSrc = BANNER_MAP.ceiaSapopemba;
-      else if (testLive === 'ceia-antonieta') testSrc = BANNER_MAP.ceiaAntonieta;
-      if (bannerImg && bannerImg.getAttribute('src') !== testSrc) {
-        bannerImg.src = testSrc;
-      }
-      banner.removeAttribute('hidden');
+      let label = LABEL_MAP.oracao;
+      if (testLive === 'familia-sapopemba') label = LABEL_MAP.familiaSapopemba;
+      else if (testLive === 'familia-antonieta') label = LABEL_MAP.familiaAntonieta;
+      else if (testLive === 'ceia-sapopemba') label = LABEL_MAP.ceiaSapopemba;
+      else if (testLive === 'ceia-antonieta') label = LABEL_MAP.ceiaAntonieta;
+      applyBannerState(true, label);
       return;
     }
 
@@ -825,14 +838,7 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
 
     if (manualConfig && manualConfig.isLive === true) {
       const chosenKey = manualConfig.banner || 'oracao';
-      const manualSrc = BANNER_MAP[chosenKey] || BANNER_MAP.oracao;
-      if (bannerImg && bannerImg.getAttribute('src') !== manualSrc) {
-        bannerImg.src = manualSrc;
-      }
-      if (bannerLink && manualConfig.youtubeUrl) {
-        bannerLink.href = manualConfig.youtubeUrl;
-      }
-      banner.removeAttribute('hidden');
+      applyBannerState(true, LABEL_MAP[chosenKey] || LABEL_MAP.oracao, manualConfig.youtubeUrl);
       return;
     }
 
@@ -840,36 +846,24 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
     const now = new Date();
     const brasiliaStr = now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" });
     const bDate = new Date(brasiliaStr);
-    const day = bDate.getDay(); // 0 = Domingo, 1 = Segunda, ..., 5 = Sexta, 6 = Sábado
-    const dayOfMonth = bDate.getDate(); // 1 a 31
+    const day = bDate.getDay();
+    const dayOfMonth = bDate.getDate();
     const isFirstSunday = (day === 0 && dayOfMonth <= 7);
     const totalMinutes = bDate.getHours() * 60 + bDate.getMinutes();
 
-    let activeBanner = null;
-
-    // A) Live de Oração Matinal: Segunda a Sexta, das 06h15 às 08h00 (375 a 480 min)
+    let activeLabel = null;
     if (day >= 1 && day <= 5 && totalMinutes >= 375 && totalMinutes <= 480) {
-      activeBanner = BANNER_MAP.oracao;
-    }
-    // B) Domingo de Manhã em Jardim Sapopemba: das 09h15 às 12h00 (555 a 720 min)
-    else if (day === 0 && totalMinutes >= 555 && totalMinutes <= 720) {
-      activeBanner = isFirstSunday ? BANNER_MAP.ceiaSapopemba : BANNER_MAP.familiaSapopemba;
-    }
-    // C) Domingo à Noite em Vila Antonieta: das 18h15 às 21h00 (1095 a 1260 min)
-    else if (day === 0 && totalMinutes >= 1095 && totalMinutes <= 1260) {
-      activeBanner = isFirstSunday ? BANNER_MAP.ceiaAntonieta : BANNER_MAP.familiaAntonieta;
+      activeLabel = LABEL_MAP.oracao;
+    } else if (day === 0 && totalMinutes >= 555 && totalMinutes <= 720) {
+      activeLabel = isFirstSunday ? LABEL_MAP.ceiaSapopemba : LABEL_MAP.familiaSapopemba;
+    } else if (day === 0 && totalMinutes >= 1095 && totalMinutes <= 1260) {
+      activeLabel = isFirstSunday ? LABEL_MAP.ceiaAntonieta : LABEL_MAP.familiaAntonieta;
     }
 
-    if (activeBanner) {
-      if (bannerImg && bannerImg.getAttribute('src') !== activeBanner) {
-        bannerImg.src = activeBanner;
-      }
-      if (bannerLink && (!manualConfig || !manualConfig.youtubeUrl)) {
-        bannerLink.href = 'https://www.youtube.com/@missaosemente2012/live';
-      }
-      banner.removeAttribute('hidden');
+    if (activeLabel) {
+      applyBannerState(true, activeLabel);
     } else {
-      banner.setAttribute('hidden', '');
+      applyBannerState(false, DEFAULT_TEXT);
     }
   }
 

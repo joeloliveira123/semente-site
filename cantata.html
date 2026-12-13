@@ -45,7 +45,7 @@ html,body{height:100%;background:#120204;overflow:hidden}
 
 <div class="scene">
   <div class="kicker">Quando</div>
-  <div class="big" id="cantata-day" style="margin-top:2cqh">20 de Dezembro</div>
+  <div class="big" id="cantata-day" style="margin-top:2cqh">19 de Dezembro</div>
   <div class="rule"></div>
   <div class="big" id="cantata-time" style="font-size:8.8cqw">18h30</div>
 </div>
@@ -97,7 +97,8 @@ function applyCantataData(evt) {
   }
   const rawDate = evt.date || '';
   const parts = rawDate.split('·').map(s => s.trim());
-  const dayVal = evt.date_day || parts[0] || '20 de Dezembro';
+  let dayVal = evt.date_day || parts[0] || '19 de Dezembro';
+  if (/^20\s+de\s+dezembro$/i.test(dayVal)) dayVal = '19 de Dezembro';
   const timeVal = evt.date_time || parts[1] || '18h30';
   const dayEl = document.getElementById('cantata-day');
   const timeEl = document.getElementById('cantata-time');

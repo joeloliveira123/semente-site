@@ -86,10 +86,10 @@
       id: 'cantata-de-natal-2026',
       title: 'Cantata de Natal',
       congregation: 'Vila Antonieta',
-      date_day: '20 de Dezembro',
+      date_day: '19 de Dezembro',
       date_time: '18h30',
-      date: '20 de Dezembro · 18h30',
-      starts_at: '2026-12-20T18:30:00-03:00',
+      date: '19 de Dezembro · 18h30',
+      starts_at: '2026-12-19T18:30:00-03:00',
       location: 'Rua Júlio Parigot, 228 — Vila Antonieta',
       description: 'Uma noite de louvor, música e esperança. Venha celebrar o Natal conosco! Traga sua família e amigos!',
       animation: 'cantata-natal',
@@ -102,6 +102,12 @@
   function normalizeEvent(evt) {
     const base = REAL_INITIAL_EVENTS.find(item => item.id === evt.id || (evt.title && item.title.toLowerCase() === evt.title.toLowerCase()));
     const merged = base ? { ...base, ...evt } : { ...evt };
+
+    if (merged.id === 'cantata-de-natal-2026') {
+      if (/^20\s+de\s+dezembro$/i.test(merged.date_day || '')) merged.date_day = '19 de Dezembro';
+      if (/20\s+de\s+dezembro/i.test(merged.date || '')) merged.date = merged.date.replace(/20\s+de\s+dezembro/i, '19 de Dezembro');
+      if (String(merged.starts_at || '').startsWith('2026-12-20')) merged.starts_at = merged.starts_at.replace('2026-12-20', '2026-12-19');
+    }
 
     if (!merged.animation) {
       if (merged.id === 'cantata-de-natal-2026' || /cantata/i.test(merged.title || '')) {
@@ -486,7 +492,7 @@
 
   if (btnRestoreDefaultEvents) {
     btnRestoreDefaultEvents.addEventListener('click', async () => {
-      if (!confirm('Deseja restaurar a Cantata de Natal (20/12 às 18h30) para os dados e animação oficiais?')) return;
+      if (!confirm('Deseja restaurar a Cantata de Natal (19/12 às 18h30) para os dados e animação oficiais?')) return;
       const customEvents = eventsData.filter(e => e.id !== 'cantata-de-natal-2026');
       eventsData = [...REAL_INITIAL_EVENTS.map(e => ({ ...e })), ...customEvents];
       saveLocalEventsCache(eventsData);
