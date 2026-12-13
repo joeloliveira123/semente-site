@@ -94,9 +94,9 @@
 .events-empty{font-size:15px;color:var(--muted);background:var(--white);border:1px dashed var(--line);border-radius:var(--radius);padding:28px 24px;max-width:650px;line-height:1.6;margin:0}
 :focus-visible{outline:2px solid var(--petrol)!important;outline-offset:3px!important}
 
-/* ===== Faixa Fina de Topo (Verde da identidade, oculta quando menu mobile está aberto) ===== */
-.top-live-strip{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--lime);color:var(--ink);padding:7px 14px;position:relative;z-index:11;font-size:12px;font-weight:800;line-height:1.25;letter-spacing:.02em;text-align:center;border-bottom:1px solid rgba(23,59,69,.1);transition:background .2s ease}
-.top-live-strip:hover{background:#cde95a}
+/* ===== Faixa Fina de Topo (Verde suave da identidade, oculta quando menu mobile está aberto) ===== */
+.top-live-strip{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--lime-soft);color:var(--ink);padding:7px 14px;position:relative;z-index:11;font-size:12px;font-weight:800;line-height:1.25;letter-spacing:.02em;text-align:center;border-bottom:1px solid rgba(23,59,69,.08);transition:background .2s ease}
+.top-live-strip:hover{background:#e4f5a8}
 body.nav-open .top-live-strip{display:none!important}
 .top-live-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-live-arrow{font-weight:900;color:var(--petrol-dark);flex-shrink:0}
