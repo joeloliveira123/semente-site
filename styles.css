@@ -94,22 +94,17 @@
 .events-empty{font-size:15px;color:var(--muted);background:var(--white);border:1px dashed var(--line);border-radius:var(--radius);padding:28px 24px;max-width:650px;line-height:1.6;margin:0}
 :focus-visible{outline:2px solid var(--petrol)!important;outline-offset:3px!important}
 
-/* ===== Faixa/Cardzinho de Topo (Sempre visível, oculta quando menu mobile está aberto) ===== */
-.top-live-strip{width:100%;background:var(--ink);color:var(--white);padding:8px clamp(14px,5vw,70px);position:relative;z-index:11;border-bottom:1px solid rgba(255,255,255,.1)}
+/* ===== Faixa Fina de Topo (Verde da identidade, oculta quando menu mobile está aberto) ===== */
+.top-live-strip{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--lime);color:var(--ink);padding:7px 14px;position:relative;z-index:11;font-size:12px;font-weight:800;line-height:1.25;letter-spacing:.02em;text-align:center;border-bottom:1px solid rgba(23,59,69,.1);transition:background .2s ease}
+.top-live-strip:hover{background:#cde95a}
 body.nav-open .top-live-strip{display:none!important}
-.top-live-card{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--white);font-size:12px;line-height:1.35;transition:background .2s ease,border-color .2s ease,transform .2s ease}
-.top-live-card:hover{background:rgba(255,255,255,.14);border-color:rgba(216,242,107,.55)}
-.top-live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:var(--lime);padding:3px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.top-live-strip[data-is-live="true"] .top-live-badge{background:#d93025;color:#ffffff}
-.top-live-strip[data-is-live="true"] .pill-dot{background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.9);animation:livePulse 1.5s ease-in-out infinite}
-.top-live-text{font-weight:700;color:rgba(255,255,255,.94)}
-.top-live-cta{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.pill-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
-@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.top-live-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-live-arrow{font-weight:900;color:var(--petrol-dark);flex-shrink:0}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:var(--petrol-dark);display:inline-block;flex-shrink:0}
+.top-live-strip[data-is-live="true"] .pill-dot{background:#d93025;box-shadow:0 0 6px rgba(217,48,37,.65);animation:livePulse 1.5s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
 @media (max-width:760px){
-  .top-live-strip{padding:8px 14px}
-  .top-live-card{border-radius:14px;padding:8px 12px;gap:6px 10px;font-size:11px}
-  .top-live-cta{font-size:10px}
+  .top-live-strip{padding:6px 12px;font-size:11.5px;gap:7px}
 }
 
 /* ===== Enquadramento Rigoroso e Contenção de Overflow ===== */

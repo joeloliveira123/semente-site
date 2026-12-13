@@ -775,23 +775,22 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
   window.launchDoveMotion = launchFlock;
 })();
 
-/* ===== Faixa de Topo Inteligente (Sempre visível, atualiza automaticamente quando há Live) ===== */
+/* ===== Faixa Fina de Topo Inteligente (Sempre visível, atualiza automaticamente quando há Live) ===== */
 (function initLiveBannerAutomation() {
   const banner = document.querySelector('[data-live-banner]');
   if (!banner) return;
-  const bannerLink = banner.querySelector('a');
-  const badgeText = banner.querySelector('[data-live-badge-text]');
+  const bannerLink = banner.tagName === 'A' ? banner : banner.querySelector('a');
   const liveText = banner.querySelector('[data-live-text]');
 
   const LABEL_MAP = {
-    oracao: 'Live de Oração da Manhã · Entre e ore conosco agora',
-    familiaSapopemba: 'Culto da Família · Jardim Sapopemba ao vivo no YouTube',
-    familiaAntonieta: 'Culto da Família · Vila Antonieta ao vivo no YouTube',
-    ceiaSapopemba: 'Culto de Santa Ceia · Jardim Sapopemba ao vivo no YouTube',
-    ceiaAntonieta: 'Culto de Santa Ceia · Vila Antonieta ao vivo no YouTube'
+    oracao: 'Estamos ao vivo · Live de Oração',
+    familiaSapopemba: 'Estamos ao vivo · Culto da Família',
+    familiaAntonieta: 'Estamos ao vivo · Culto da Família',
+    ceiaSapopemba: 'Estamos ao vivo · Santa Ceia',
+    ceiaAntonieta: 'Estamos ao vivo · Santa Ceia'
   };
 
-  const DEFAULT_TEXT = 'Live de Oração · Seg a Sex, 6h30 · Cultos aos Domingos';
+  const DEFAULT_TEXT = 'Assista nossos cultos ao vivo no YouTube';
 
   let firestoreLiveConfig = null;
   if (window.db) {
@@ -807,7 +806,6 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
 
   function applyBannerState(isLive, text, url) {
     banner.dataset.isLive = isLive ? 'true' : 'false';
-    if (badgeText) badgeText.textContent = isLive ? 'Ao Vivo' : 'YouTube';
     if (liveText) liveText.textContent = text || DEFAULT_TEXT;
     if (bannerLink) bannerLink.href = url || 'https://www.youtube.com/@missaosemente2012/live';
     banner.removeAttribute('hidden');
