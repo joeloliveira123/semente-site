@@ -775,7 +775,7 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
   window.launchDoveMotion = launchFlock;
 })();
 
-/* ===== Faixa Fina de Topo Inteligente (Sempre visível, atualiza automaticamente quando há Live) ===== */
+/* ===== Faixa Fina de Topo Inteligente (Aparece somente nos horários ao vivo ou quando ativada no Painel) ===== */
 (function initLiveBannerAutomation() {
   const banner = document.querySelector('[data-live-banner]');
   if (!banner) return;
@@ -784,13 +784,14 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
 
   const LABEL_MAP = {
     oracao: 'Estamos ao vivo · Live de Oração',
+    libertacaoSapopemba: 'Estamos ao vivo · Culto de Libertação',
+    libertacaoAntonieta: 'Estamos ao vivo · Culto de Libertação',
     familiaSapopemba: 'Estamos ao vivo · Culto da Família',
     familiaAntonieta: 'Estamos ao vivo · Culto da Família',
     ceiaSapopemba: 'Estamos ao vivo · Santa Ceia',
-    ceiaAntonieta: 'Estamos ao vivo · Santa Ceia'
+    ceiaAntonieta: 'Estamos ao vivo · Santa Ceia',
+    cantataNatal: 'Estamos ao vivo · Cantata de Natal'
   };
-
-  const DEFAULT_TEXT = 'Assista nossos cultos ao vivo no YouTube';
 
   let firestoreLiveConfig = null;
   if (window.db) {
@@ -804,15 +805,20 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
     } catch (e) {}
   }
 
-  function applyBannerState(isLive, text, url) {
-    banner.dataset.isLive = isLive ? 'true' : 'false';
-    if (liveText) liveText.textContent = text || DEFAULT_TEXT;
+  function showLiveStrip(text, url) {
+    banner.dataset.isLive = 'true';
+    if (liveText) liveText.textContent = text;
     if (bannerLink) bannerLink.href = url || 'https://www.youtube.com/@missaosemente2012/live';
     banner.removeAttribute('hidden');
   }
 
+  function hideLiveStrip() {
+    banner.dataset.isLive = 'false';
+    banner.setAttribute('hidden', '');
+  }
+
   function updateLiveBanner() {
-    // 1. Modos de Teste / Pré-visualização via URL
+    // 1. Modos de Teste / Pré-visualização via URL (ex: ?live=familia-antonieta ou ?live=1)
     const urlParams = new URLSearchParams(window.location.search);
     const testLive = urlParams.get('live') || urlParams.get('preview') || urlParams.get('test_live');
     if (testLive) {
@@ -821,7 +827,10 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
       else if (testLive === 'familia-antonieta') label = LABEL_MAP.familiaAntonieta;
       else if (testLive === 'ceia-sapopemba') label = LABEL_MAP.ceiaSapopemba;
       else if (testLive === 'ceia-antonieta') label = LABEL_MAP.ceiaAntonieta;
-      applyBannerState(true, label);
+      else if (testLive === 'libertacao-sapopemba') label = LABEL_MAP.libertacaoSapopemba;
+      else if (testLive === 'libertacao-antonieta') label = LABEL_MAP.libertacaoAntonieta;
+      else if (testLive === 'cantata') label = LABEL_MAP.cantataNatal;
+      showLiveStrip(label);
       return;
     }
 
@@ -836,7 +845,7 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
 
     if (manualConfig && manualConfig.isLive === true) {
       const chosenKey = manualConfig.banner || 'oracao';
-      applyBannerState(true, LABEL_MAP[chosenKey] || LABEL_MAP.oracao, manualConfig.youtubeUrl);
+      showLiveStrip(LABEL_MAP[chosenKey] || LABEL_MAP.oracao, manualConfig.youtubeUrl);
       return;
     }
 
@@ -844,24 +853,43 @@ const PRAYER_EMAIL = 'missaosemente2012@gmail.com';
     const now = new Date();
     const brasiliaStr = now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" });
     const bDate = new Date(brasiliaStr);
-    const day = bDate.getDay();
+    const month = bDate.getMonth(); // 0 = Jan, ..., 11 = Dez
+    const day = bDate.getDay(); // 0 = Domingo, 1 = Segunda, ..., 6 = Sábado
     const dayOfMonth = bDate.getDate();
     const isFirstSunday = (day === 0 && dayOfMonth <= 7);
     const totalMinutes = bDate.getHours() * 60 + bDate.getMinutes();
 
     let activeLabel = null;
-    if (day >= 1 && day <= 5 && totalMinutes >= 375 && totalMinutes <= 480) {
+
+    // A) Cantata de Natal: 19 de Dezembro, das 18h30 às 21h00 (1110 a 1260 min)
+    if (month === 11 && dayOfMonth === 19 && totalMinutes >= 1110 && totalMinutes <= 1260) {
+      activeLabel = LABEL_MAP.cantataNatal;
+    }
+    // B) Live de Oração: Segunda a Sexta, das 06h30 às 08h00 (390 a 480 min)
+    else if (day >= 1 && day <= 5 && totalMinutes >= 390 && totalMinutes <= 480) {
       activeLabel = LABEL_MAP.oracao;
-    } else if (day === 0 && totalMinutes >= 555 && totalMinutes <= 720) {
+    }
+    // C) Quarta-feira (Jardim Sapopemba): Culto de Libertação, das 20h00 às 21h40 (1200 a 1300 min)
+    else if (day === 3 && totalMinutes >= 1200 && totalMinutes <= 1300) {
+      activeLabel = LABEL_MAP.libertacaoSapopemba;
+    }
+    // D) Quinta-feira (Vila Antonieta): Culto de Libertação, das 20h00 às 21h40 (1200 a 1300 min)
+    else if (day === 4 && totalMinutes >= 1200 && totalMinutes <= 1300) {
+      activeLabel = LABEL_MAP.libertacaoAntonieta;
+    }
+    // E) Domingo manhã (Jardim Sapopemba): das 09h30 às 11h40 (570 a 700 min)
+    else if (day === 0 && totalMinutes >= 570 && totalMinutes <= 700) {
       activeLabel = isFirstSunday ? LABEL_MAP.ceiaSapopemba : LABEL_MAP.familiaSapopemba;
-    } else if (day === 0 && totalMinutes >= 1095 && totalMinutes <= 1260) {
+    }
+    // F) Domingo noite (Vila Antonieta): das 18h30 às 20h40 (1110 a 1240 min)
+    else if (day === 0 && totalMinutes >= 1110 && totalMinutes <= 1240) {
       activeLabel = isFirstSunday ? LABEL_MAP.ceiaAntonieta : LABEL_MAP.familiaAntonieta;
     }
 
     if (activeLabel) {
-      applyBannerState(true, activeLabel);
+      showLiveStrip(activeLabel);
     } else {
-      applyBannerState(false, DEFAULT_TEXT);
+      hideLiveStrip();
     }
   }
 
