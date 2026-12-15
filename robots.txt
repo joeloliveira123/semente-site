@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /painel
+Disallow: /admin
+
+Sitemap: https://sementedamultiplicacao.vercel.app/sitemap.xml
